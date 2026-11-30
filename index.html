@@ -68,9 +68,17 @@ nav.top ul a:hover{color:var(--rig-ink)}
 @media (max-width:760px){nav.top ul li:not(:last-child){display:none}}
 
 /* hero */
-.hero{background:var(--rig);color:var(--rig-ink);padding-block:clamp(40px,6vw,80px) clamp(48px,7vw,88px)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,4vw,56px);align-items:center}
-@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero{position:relative;overflow:hidden;background:var(--rig);color:var(--rig-ink);padding-block:clamp(72px,10vw,140px) clamp(40px,6vw,64px)}
+.hero>.wrap{position:relative;z-index:2}
+.mosaic{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;background:var(--rig)}
+.mosaic figure{position:relative;margin:0;overflow:hidden;background:#000}
+.mosaic video{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.85)}
+.mosaic figcaption{position:absolute;right:10px;top:10px;font:500 .66rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#ffffffd0;background:#00000080;padding:5px 7px;border-radius:4px}
+.mosaic figcaption b{color:#4fc79e;font-weight:500}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0e1714f2 0%,#0e1714d9 38%,#0e171480 70%,#0e171459 100%),linear-gradient(180deg,#0e171400 55%,#0e1714f0 100%)}
+.mosaic figure:nth-child(3n+1) figcaption{display:none}
+@media (max-width:760px){.mosaic figcaption{display:none}.mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.hero::after{background:linear-gradient(180deg,#0e1714e6 0%,#0e1714cc 60%,#0e1714f2 100%)}}
+.hero-grid{max-width:640px}
 .hero h1{font-size:clamp(2.4rem,5.4vw,4.3rem);font-weight:800;line-height:1.02;letter-spacing:-.025em}
 .hero h1 em{font-style:normal;color:#4fc79e}
 .hero .lede{color:var(--rig-mute);font-size:1.12rem;max-width:46ch;margin-top:22px}
@@ -85,7 +93,7 @@ nav.top ul a:hover{color:var(--rig-ink)}
 .film .tag b{width:7px;height:7px;border-radius:50%;background:#e5533d}
 .film figcaption{position:absolute;inset:auto 0 0;padding:28px 14px 12px;background:linear-gradient(transparent,#000000c0);color:#dfe7e3;font-size:.85rem}
 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:clamp(36px,5vw,56px);background:#ffffff14;border:1px solid #ffffff14;border-radius:10px;overflow:hidden}
-.strip div{background:var(--rig);padding:18px 18px 16px}
+.strip div{background:#0e1714e0;backdrop-filter:blur(6px);padding:18px 18px 16px}
 .strip b{display:block;font:700 1.7rem/1.1 var(--display);color:var(--rig-ink);font-variant-numeric:tabular-nums}
 .strip span{font-size:.84rem;color:var(--rig-mute)}
 @media (max-width:700px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -241,10 +249,18 @@ footer .brand{margin-bottom:12px}
 </div></nav>
 
 <header class="hero" id="top">
+  <div class="mosaic" aria-hidden="true">
+    <figure><video src="media/bg_tubes.mp4" poster="media/bg_tubes.jpg" autoplay muted loop playsinline></video><figcaption>Tubes · <b>real</b></figcaption></figure>
+    <figure><video src="media/bg_hanoi_wrist.mp4" poster="media/bg_hanoi_wrist.jpg" autoplay muted loop playsinline></video><figcaption>Tower of Hanoi · <b>wrist cam</b></figcaption></figure>
+    <figure><video src="media/bg_pens.mp4" poster="media/bg_pens.jpg" autoplay muted loop playsinline></video><figcaption>Pens · <b>real</b></figcaption></figure>
+    <figure><video src="media/bg_hanoi.mp4" poster="media/bg_hanoi.jpg" autoplay muted loop playsinline></video><figcaption>Tower of Hanoi · <b>real</b></figcaption></figure>
+    <figure><video src="media/bg_thread.mp4" poster="media/bg_thread.jpg" autoplay muted loop playsinline></video><figcaption>Threading · <b>twin</b></figcaption></figure>
+    <figure><video src="media/bg_tubes_wrist.mp4" poster="media/bg_tubes_wrist.jpg" autoplay muted loop playsinline></video><figcaption>Tubes · <b>wrist cam</b></figcaption></figure>
+  </div>
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <div class="eyebrow" style="color:#4fc79e">Real-to-sim-to-real, as a build system</div>
+        <div class="eyebrow" style="color:#4fc79e">Real-to-sim-to-real, as a build system · two YAM arms</div>
         <h1 style="margin-top:18px">A robot task in. A policy that works <em>on the real robot</em> out.</h1>
         <p class="lede">VIPER surveys the bench, builds a simulated twin from what the robot measured, searches the twin for a graph policy, grows recoveries from where it gets stuck, and runs it on the robot. When the robot fails, the failure goes back to the stage that can fix it.</p>
         <div class="cta">
@@ -252,11 +268,6 @@ footer .brand{margin-bottom:12px}
           <a class="btn ghost" href="#loop">See how the loop works</a>
         </div>
       </div>
-      <figure class="film" style="margin:0">
-        <video src="media/tubes_top.mp4" poster="media/tubes_top.jpg" autoplay muted loop playsinline></video>
-        <span class="tag"><b></b>Real robot · two YAM arms</span>
-        <figcaption>Sorting tubes into bins by colour, top camera at 50× speed. The graph policy was searched in the twin.</figcaption>
-      </figure>
     </div>
     <div class="strip">
       <div><b>6</b><span>gated build targets, rebuilt only when stale</span></div>
