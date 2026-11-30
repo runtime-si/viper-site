@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VIPER</title>
+<meta name="description" content="VIPER turns a robot task into a policy that works on the real robot: survey, twin, task, release, recoveries, real, and a diagnosis that sends every failure back to the stage that can fix it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta property="og:title" content="VIPER">
+<meta property="og:image" content="media/tubes_top.jpg">
+<style>
+html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* Layout: one long bench sheet. A dark "rig" hero with real footage, then light sections that read like a lab notebook; the six targets are the spine of the page. */
+:root{
+  --paper:#f3f5f4;      /* page ground, a cool grey leaning green */
+  --sheet:#ffffff;      /* plates for figures and tables */
+  --ink:#14211d;        /* text */
+  --mute:#5a6964;       /* secondary text */
+  --rule:#d5dcd9;       /* hairlines */
+  --jade:#0f7a5c;       /* accent: the loop, links */
+  --jade-soft:#dcefe7;
+  --amber:#c27a0a;      /* gate / failure-route signal */
+  --amber-soft:#f8ead2;
+  --fail:#b4412f;
+  --rig:#0e1714;        /* hero ground */
+  --rig-ink:#e8f0ec;
+  --rig-mute:#93a69f;
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#101614;--sheet:#18211e;--ink:#e3ebe7;--mute:#9aaba5;--rule:#2a3632;
+  --jade:#4fc79e;--jade-soft:#173a2f;--amber:#e9a640;--amber-soft:#3a2c14;--fail:#e47a66;
+  --rig:#070c0a;--rig-ink:#e8f0ec;--rig-mute:#93a69f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#101614;--sheet:#18211e;--ink:#e3ebe7;--mute:#9aaba5;--rule:#2a3632;
+  --jade:#4fc79e;--jade-soft:#173a2f;--amber:#e9a640;--amber-soft:#3a2c14;--fail:#e47a66;
+  --rig:#070c0a;--rig-ink:#e8f0ec;--rig-mute:#93a69f;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--jade);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--jade);outline-offset:3px;border-radius:4px}
+code,.mono{font-family:var(--mono);font-size:.88em}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:700;line-height:1.1}
+h3{font-size:1.2rem;font-weight:700;line-height:1.25}
+p{margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.prose{max-width:66ch;color:var(--mute)}
+.eyebrow{font:500 .76rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--jade)}
+section{padding-block:clamp(56px,8vw,104px)}
+section+section{border-top:1px solid var(--rule)}
+.head{display:grid;gap:14px;margin-bottom:36px}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--rig)}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--rig) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid #ffffff14}
+nav.top .wrap{display:flex;align-items:center;gap:24px;height:56px}
+.brand{font:800 1.15rem/1 var(--display);color:var(--rig-ink);letter-spacing:.04em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#4fc79e,#0f7a5c);display:inline-block}
+nav.top ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
+nav.top ul a{color:var(--rig-mute);text-decoration:none;font-size:.9rem}
+nav.top ul a:hover{color:var(--rig-ink)}
+@media (max-width:760px){nav.top ul li:not(:last-child){display:none}}
+
+/* hero */
+.hero{background:var(--rig);color:var(--rig-ink);padding-block:clamp(40px,6vw,80px) clamp(48px,7vw,88px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,4vw,56px);align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.3rem);font-weight:800;line-height:1.02;letter-spacing:-.025em}
+.hero h1 em{font-style:normal;color:#4fc79e}
+.hero .lede{color:var(--rig-mute);font-size:1.12rem;max-width:46ch;margin-top:22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:8px;font:600 .95rem/1 var(--body);text-decoration:none;border:1px solid transparent}
+.btn.primary{background:#4fc79e;color:#06120d}
+.btn.ghost{border-color:#ffffff2e;color:var(--rig-ink)}
+.btn.ghost:hover{border-color:#ffffff66}
+.film{position:relative;border-radius:12px;overflow:hidden;background:#000;border:1px solid #ffffff1a;aspect-ratio:16/10;max-width:100%}
+.film video{width:100%;height:100%;object-fit:cover;display:block}
+.film .tag{position:absolute;left:12px;top:12px;display:flex;gap:8px;align-items:center;font:500 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:#000000a8;color:#fff;padding:7px 10px;border-radius:6px}
+.film .tag b{width:7px;height:7px;border-radius:50%;background:#e5533d}
+.film figcaption{position:absolute;inset:auto 0 0;padding:28px 14px 12px;background:linear-gradient(transparent,#000000c0);color:#dfe7e3;font-size:.85rem}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:clamp(36px,5vw,56px);background:#ffffff14;border:1px solid #ffffff14;border-radius:10px;overflow:hidden}
+.strip div{background:var(--rig);padding:18px 18px 16px}
+.strip b{display:block;font:700 1.7rem/1.1 var(--display);color:var(--rig-ink);font-variant-numeric:tabular-nums}
+.strip span{font-size:.84rem;color:var(--rig-mute)}
+@media (max-width:700px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* loop explorer */
+.rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;position:relative}
+@media (max-width:820px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:440px){.rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tgt{appearance:none;text-align:left;cursor:pointer;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 12px;color:var(--ink);font:inherit;display:grid;gap:6px;transition:border-color .15s,transform .15s}
+.tgt:hover{border-color:var(--jade)}
+.tgt[aria-selected="true"]{border-color:var(--jade);box-shadow:inset 0 0 0 1px var(--jade);background:var(--jade-soft)}
+.tgt .n{font:500 .7rem/1 var(--mono);color:var(--mute);letter-spacing:.06em}
+.tgt .name{font:700 1.05rem/1.1 var(--mono);color:var(--ink)}
+.tgt .ag{font-size:.78rem;color:var(--mute)}
+.detail{margin-top:14px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+@media (max-width:760px){.detail{grid-template-columns:1fr}}
+.detail h3{font-family:var(--mono);font-size:1.25rem}
+.detail p{color:var(--mute);margin-top:10px}
+.gate{border-left:3px solid var(--amber);background:var(--amber-soft);border-radius:0 8px 8px 0;padding:14px 16px}
+.gate .eyebrow{color:var(--amber)}
+.gate p{color:var(--ink);margin-top:8px;font-size:.95rem}
+.routes{margin-top:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.routes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.routes{grid-template-columns:1fr}}
+.route{border-top:2px solid var(--amber);padding-top:14px;display:grid;gap:8px;align-content:start}
+.route .to{font:500 .78rem/1 var(--mono);color:var(--amber)}
+.route h3{font-size:1.05rem}
+.route p{color:var(--mute);font-size:.92rem}
+.sgk{margin-top:36px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+@media (max-width:760px){.sgk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sgk div{background:var(--sheet);padding:16px}
+.sgk b{font:800 1.6rem/1 var(--display);color:var(--jade)}
+.sgk p{font-size:.88rem;color:var(--mute);margin-top:6px}
+
+/* figure plates */
+.plate{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:clamp(10px,2vw,20px);margin:0}
+.plate img{display:block;width:100%;height:auto}
+.plate figcaption{font-size:.85rem;color:#5a6964;margin-top:10px}
+.scroll{overflow-x:auto}
+
+/* terminal */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.term{background:var(--rig);color:#cfe0d9;border-radius:12px;padding:18px 20px;font:400 .82rem/1.65 var(--mono);overflow-x:auto;border:1px solid #ffffff10;min-width:0}
+.term .c{color:#6e857c}
+.term .ok{color:#4fc79e}
+.term .warn{color:#e9a640}
+.term .p{color:#8fb3ff}
+.term pre{margin:0;white-space:pre}
+.steps{display:grid;gap:18px;margin-top:24px}
+.steps div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.steps i{font:500 .8rem/28px var(--mono);font-style:normal;text-align:center;border-radius:50%;background:var(--jade-soft);color:var(--jade);height:28px}
+.steps p{color:var(--mute)}
+.steps b{color:var(--ink);font-weight:600}
+
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:500 .72rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500}
+td.sc{font-family:var(--mono);font-size:.85rem;white-space:nowrap}
+td.what{color:var(--mute);min-width:220px}
+.tablebox{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;overflow-x:auto}
+.tablebox table{min-width:760px}
+.rounds{display:flex;gap:4px;flex-wrap:nowrap}
+.r{font:500 .76rem/1 var(--mono);padding:5px 7px;border-radius:5px;white-space:nowrap}
+.r.pass{background:var(--jade-soft);color:var(--jade)}
+.r.fail{background:color-mix(in srgb,var(--fail) 14%,transparent);color:var(--fail)}
+.r.part{background:var(--amber-soft);color:var(--amber)}
+.out-pass{color:var(--jade);font-weight:600}
+.out-stop{color:var(--amber);font-weight:600}
+
+.bench-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,32px);margin-top:28px}
+@media (max-width:900px){.bench-cols{grid-template-columns:1fr}}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:clamp(18px,2.6vw,26px);display:grid;gap:14px;align-content:start;min-width:0}
+.card p{color:var(--mute);font-size:.94rem}
+.matrix{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px;font-size:.85rem}
+.matrix .hd{font:500 .7rem/1.2 var(--mono);color:var(--mute);letter-spacing:.04em;padding:6px 4px;text-transform:uppercase}
+.matrix .row{font:500 .78rem/1.2 var(--mono);color:var(--mute);padding:10px 8px 10px 0;align-self:center;text-transform:uppercase;letter-spacing:.04em}
+.cell{border-radius:6px;padding:10px 8px;background:var(--jade-soft);display:grid;gap:2px}
+.cell b{font:700 1.05rem/1 var(--display);color:var(--jade);font-variant-numeric:tabular-nums}
+.cell span{font:400 .72rem/1.2 var(--mono);color:var(--mute)}
+.cell.same{box-shadow:inset 0 0 0 1.5px var(--jade)}
+.libero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+.libero div{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;border-bottom:1px dashed var(--rule);padding:6px 0}
+.libero code{color:var(--ink)}
+.libero span{font:500 .8rem/1.4 var(--mono);color:var(--jade);white-space:nowrap}
+@media (max-width:440px){.libero{grid-template-columns:1fr}}
+.note{font-size:.86rem;color:var(--mute);border-left:2px solid var(--rule);padding-left:12px}
+.faults{margin:0;padding-left:20px;color:var(--mute);font-size:.92rem;display:grid;gap:8px}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,32px)}
+@media (max-width:900px){.feat{grid-template-columns:1fr}}
+.feat article{display:grid;gap:10px;align-content:start}
+.feat .k{font:500 .74rem/1 var(--mono);color:var(--jade);letter-spacing:.06em}
+.feat p{color:var(--mute);font-size:.95rem}
+.feat .plate{margin-top:6px}
+
+/* robots */
+.robots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,24px)}
+@media (max-width:900px){.robots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.robots{grid-template-columns:1fr}}
+.bot{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;min-width:0}
+.bot .media{aspect-ratio:4/3;background:#000;max-width:100%}
+.bot .media img,.bot .media video{width:100%;height:100%;object-fit:cover;display:block}
+.bot .txt{padding:16px 18px 18px;display:grid;gap:8px;align-content:start}
+.bot .txt p{color:var(--mute);font-size:.9rem}
+.pill{justify-self:start;font:500 .7rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:5px}
+.pill.real{background:var(--jade-soft);color:var(--jade)}
+.pill.wip{background:var(--amber-soft);color:var(--amber)}
+.bot dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:4px 0 0;font-size:.84rem}
+.bot dt{color:var(--mute);font-family:var(--mono);font-size:.78rem}
+.bot dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* parts */
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.parts{grid-template-columns:1fr}}
+.part{border:1px solid var(--rule);border-radius:10px;padding:16px;background:var(--sheet);display:grid;gap:8px;align-content:start}
+.part code{color:var(--jade);font-size:.92rem}
+.part p{color:var(--mute);font-size:.9rem}
+.part ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.part li{font:400 .76rem/1 var(--mono);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:5px 7px}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+@media (max-width:900px){.road{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ms{border-radius:8px;padding:12px;background:var(--sheet);border:1px solid var(--rule);display:grid;gap:6px;align-content:start;font-size:.82rem;color:var(--mute);min-width:0}
+.ms b{font:700 .95rem/1 var(--mono);color:var(--jade)}
+.ms.next{border-style:dashed;border-color:var(--amber);grid-column:span 1}
+.ms.next b{color:var(--amber)}
+
+footer{background:var(--rig);color:var(--rig-mute);padding-block:48px 56px;font-size:.88rem}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px}
+@media (max-width:760px){footer .wrap{grid-template-columns:1fr}}
+footer a{color:var(--rig-ink)}
+footer .brand{margin-bottom:12px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#top"><i></i>VIPER</a>
+  <ul>
+    <li><a href="#loop">The loop</a></li>
+    <li><a href="#evidence">Benchmarks</a></li>
+    <li><a href="#watch">Live page</a></li>
+    <li><a href="#robots">Real robots</a></li>
+    <li><a href="#start">Get started</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow" style="color:#4fc79e">Real-to-sim-to-real, as a build system</div>
+        <h1 style="margin-top:18px">A robot task in. A policy that works <em>on the real robot</em> out.</h1>
+        <p class="lede">VIPER surveys the bench, builds a simulated twin from what the robot measured, searches the twin for a graph policy, grows recoveries from where it gets stuck, and runs it on the robot. When the robot fails, the failure goes back to the stage that can fix it.</p>
+        <div class="cta">
+          <a class="btn primary" href="#start">Run the demo in a second</a>
+          <a class="btn ghost" href="#loop">See how the loop works</a>
+        </div>
+      </div>
+      <figure class="film" style="margin:0">
+        <video src="media/tubes_top.mp4" poster="media/tubes_top.jpg" autoplay muted loop playsinline></video>
+        <span class="tag"><b></b>Real robot · two YAM arms</span>
+        <figcaption>Sorting tubes into bins by colour, top camera at 50× speed. The graph policy was searched in the twin.</figcaption>
+      </figure>
+    </div>
+    <div class="strip">
+      <div><b>6</b><span>gated build targets, rebuilt only when stale</span></div>
+      <div><b>4</b><span>routes that send a real failure back into the loop</span></div>
+      <div><b>10 / 10</b><span>LIBERO-Object tasks pass 25/25 on held-out starts</span></div>
+      <div><b>5</b><span>simulators: fake, PyBullet, SAPIEN, RoboSimStudio, MuJoCo</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="loop">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">The loop</div>
+      <h2>Six targets, three agents, one gate each</h2>
+      <p class="prose">Every step is a build target with a gate, so a run is reproducible, resumable, and rebuilds only what a change made stale. Pick a target to see what it builds and what it has to pass.</p>
+    </div>
+
+    <div class="rail" role="tablist" aria-label="VIPER targets" id="rail"></div>
+    <div class="detail" id="detail" role="tabpanel" aria-live="polite"></div>
+
+    <div class="routes">
+      <div class="route"><span class="to">real → twin</span><h3>Twin fix</h3><p>The robot measured a quantity outside the range the twin covers. The twin is rebuilt with it.</p></div>
+      <div class="route"><span class="to">real → release</span><h3>Regression</h3><p>The twin reproduces the failure. It becomes an instance every later release must pass.</p></div>
+      <div class="route"><span class="to">real → recoveries</span><h3>Recovery seed</h3><p>The twin does not reproduce it. Where the robot stopped becomes a state the next recoveries start from.</p></div>
+      <div class="route"><span class="to">real → survey</span><h3>Survey request</h3><p>Something the robot can measure and has not. The robot is sent to look, or to reach, and measure it.</p></div>
+    </div>
+
+    <div class="sgk" aria-label="Per-stage findings">
+      <div><b>S</b><p>The twin cannot show what the robot met at this stage. Goes to a twin fix or a survey.</p></div>
+      <div><b>G</b><p>It fails alike in both, and a tunable input acts on it. Goes to regressions.</p></div>
+      <div><b>K</b><p>It fails alike and nothing tunable acts on it: a skill gap, for recoveries, the hub, or agent D.</p></div>
+      <div><b>exec</b><p>The robot did not run the episodes through. Never blamed on the policy.</p></div>
+    </div>
+    <p class="note" style="margin-top:16px">Every episode, in the twin and on the robot, is judged stage by stage. The diagnosis compares each stage's success on the robot with the twin's on the same release, by a two-proportion test, and names one finding per stage.</p>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Architecture</div>
+      <h2>A policy is a graph, and the same graph runs in simulation and on the robot</h2>
+      <p class="prose">Policies are <a href="https://graph-robots.github.io/graph-as-policy/">Graph-as-Policy</a> workflows. A candidate may only call the robot's tools, so privileged simulator tools such as ground-truth object poses are rejected before they run.</p>
+    </div>
+    <div class="scroll">
+      <figure class="plate" style="min-width:760px">
+        <img src="media/viper_framework.png" alt="VIPER framework: the user layer (CLI, live page, report), the loop layer (closed loop, policy search, recovery subgraphs), the interface layer (policy graph, part contracts) and the environment layer (simulators and robots)" loading="lazy">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">In one second, on any CPU</div>
+      <h2 style="margin-top:14px">Watch the loop catch a 7&nbsp;mm error</h2>
+      <p class="prose" style="margin-top:16px">The demo runs the whole loop on a cube-to-plate world in plain Python. The robot's arm has a 7&nbsp;mm bias the brief's estimate misses.</p>
+      <div class="steps">
+        <div><i>1</i><p><b>The first release passes in the twin</b>, 94/100 on the gate, and fails on the robot: 13 of 20.</p></div>
+        <div><i>2</i><p><b>The diagnosis blames the grasp stage</b> (S: robot 13/20, twin 95/100) and routes a twin fix: <code>tcp_bias_mm</code> measured 6.5, the twin covered ±2.5.</p></div>
+        <div><i>3</i><p><b>Only the stale targets rebuild.</b> The survey is up to date; the twin and release are not.</p></div>
+        <div><i>4</i><p><b>The second release passes on the robot</b>, 20 of 20. Running the demo again builds nothing.</p></div>
+      </div>
+    </div>
+    <div class="term" role="img" aria-label="Log of viper demo"><pre><span class="c">$ viper demo --out runs/demo</span>
+INFO building release
+INFO round 1: best is n0003 (recovery), 94/100 on the gate
+<span class="ok">INFO release passed its gate lower_bound=0.8752 n=100 rate=0.94</span>
+INFO building real
+<span class="warn">WARNING real: real success 0.65 is below 0.8</span>
+<span class="warn">INFO stage by stage: grasp: S, robot 13/20, twin 95/100</span>
+<span class="p">INFO routed to twin_fixes: tcp_bias_mm measured 6.509,
+     twin covers [-2.5, 2.5]</span>
+INFO round 2 of 3
+INFO survey is up to date
+INFO building twin
+<span class="c">...</span>
+<span class="ok">INFO release passed its gate lower_bound=0.8137 n=100 rate=0.89</span>
+<span class="ok">INFO real passed its gate successes=20 n=20 rate=1</span></pre></div>
+  </div>
+</section>
+
+<section id="evidence">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Evidence</div>
+      <h2>Each capability saves a trip to the robot</h2>
+      <p class="prose">The cube suite holds one brief per gap between the twin and a PyBullet stand-in robot, and a twin of each with one capability turned off. Every brief estimates a 50&nbsp;mm cube where the bench holds a 26&nbsp;mm one. Times are on one RTX&nbsp;4080&nbsp;SUPER.</p>
+    </div>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Scenario</th><th>On the robot</th><th>Real runs, by round</th><th>Routes</th><th>Wall</th><th>Outcome</th></tr></thead>
+        <tbody id="cube"></tbody>
+      </table>
+    </div>
+
+    <div class="bench-cols">
+      <div class="card">
+        <div class="eyebrow">Search in one simulator, run on another</div>
+        <h3>Nine pairings, one graph</h3>
+        <p>RoboSimStudio, PyBullet and SAPIEN stage the same Panda bench with the same tool names. In every pairing the first release failed on a cube the brief got wrong (0/20); the robot's camera measured it, and the second release went 20/20.</p>
+        <div class="scroll"><div class="matrix" id="matrix" style="min-width:330px"></div></div>
+        <p class="note">Cell: wall time to 20/20. Rows search, columns run. Outlined: same simulator.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">A public benchmark as the robot</div>
+        <h3>LIBERO-Object: all ten tasks</h3>
+        <p>Each task runs start states 0–24 on the "robot", judged by LIBERO's own success test. When the loop ends, the deployed policy runs start states 25–49, which no build saw.</p>
+        <div class="libero" id="libero"></div>
+        <p>With slips added on the robot alone, 12 of the first 25 episodes fail in the carry. The twin reproduces none of them, the diagnosis sends where they stopped as recovery seeds, and the second round passes 25/25.</p>
+        <p class="note">Easier than a real robot in two ways: per-pixel labels are LIBERO's ground truth, and the twin is opened from the task's BDDL file. An RGB-only mode that reconstructs the twin is in progress.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:clamp(20px,3vw,32px)">
+      <div class="eyebrow">What the benchmark found</div>
+      <h3>Five faults in the pipeline, fixed on the way</h3>
+      <ul class="faults">
+        <li>A recovery could not start at a subgraph that takes inputs; it now starts at the nearest subgraph upstream that needs nothing.</li>
+        <li>The scene camera read a fallen can 9&nbsp;mm too near; the pick now looks again from the wrist camera, within 2&nbsp;mm.</li>
+        <li>A rehearsal from where a robot run stopped had a whole step budget; it now has only what is left.</li>
+        <li>The same rehearsal let the scene settle for a second the robot never waits; it now begins at the moment the run stopped.</li>
+        <li>Closing across the cream cheese's 68&nbsp;mm side dropped it in all 39 rehearsals; recovered states went from 7 of 49 to 49 of 49.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="watch">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Watching a run</div>
+      <h2 style="margin-top:14px">Every camera beside the twin seen through it</h2>
+      <p class="prose" style="margin-top:16px">Add <code>--watch</code> and a page opens. The simulator and the robot's camera play side by side; each camera gets a row with what it sees next to the twin rendered from that camera's pose and lens. Below are the six targets with their gate readings, the search, the graph, the films and the diagnosis.</p>
+      <p class="prose" style="margin-top:14px"><b style="color:var(--ink)">Vi</b> says what the run is doing as it does it, and takes requests, typed or spoken: "pause", "why did it fail", "10 real episodes", or a new task, which rebuilds only what the task changes.</p>
+      <p class="note" style="margin-top:18px">The page and the run share nothing but files under <code>live/</code>, so a run goes the same with or without a page.</p>
+    </div>
+    <figure class="plate">
+      <img src="media/watch.png" alt="The live page on a real two-armed Tower of Hanoi bench: the simulation and the robot camera live, each wrist camera beside the twin through the same camera, and Vi the run assistant" loading="lazy">
+      <figcaption>The live page on a real two-arm Tower of Hanoi bench (YAM arms, twin in MuJoCo).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="gap">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Closing the gap</div>
+      <h2>Measure before guessing, randomise what is uncertain, recover where stuck</h2>
+    </div>
+    <div class="feat">
+      <article>
+        <span class="k">survey · reconstruction gate</span>
+        <h3>The robot measures before the twin guesses</h3>
+        <p>The camera reads the bench from two heights, closer while readings spread. The twin is rendered through every survey camera and checked: mask IoU ≥ 0.6, centre within 10&nbsp;mm, size within 1.15×, depth within 10&nbsp;mm. A view problem sends the robot to look again; a method problem re-measures with another method, without moving the robot.</p>
+      </article>
+      <article>
+        <span class="k">variants · disturbances</span>
+        <h3>One twin is many scenes, some disturbed on purpose</h3>
+        <p>Sizes, depth noise and the tool point vary over the ranges the twin supports. What the robot measures narrows what the policy has to cover. Probe instances drop the cube mid-carry, so the twin finds the policy's failures before the robot does.</p>
+      </article>
+      <article>
+        <span class="k">recoveries · online</span>
+        <h3>Recovery subgraphs instead of one graph for every case</h3>
+        <p>Stuck states from probes, gates and the robot are varied and searched for a chain of the policy's own subgraphs to splice onto the failed exit. Online, a monitor between nodes resumes from the state the robot is in: <code>slip_online</code> passes its first 20 where offline passes 13.</p>
+      </article>
+    </div>
+    <div class="bench-cols">
+      <figure class="plate">
+        <img src="media/recovery_probe.png" alt="A probe whose grasp slipped, before and after its recovery" loading="lazy">
+        <figcaption>A disturbed probe whose grasp slipped, before and after the spliced recovery.</figcaption>
+      </figure>
+      <figure class="plate">
+        <img src="media/viper_gap.png" alt="A skill gap from the diagnosis to a borrowed skill: the K finding, the request viper hub gap writes, agent D (Forge) writing and validating a skill, and the local registry the run borrows from" loading="lazy">
+        <figcaption>A skill gap (K) becomes a request. Agent D, VIPER Forge, writes a skill through the robot's tools and keeps it only if held-out episodes clear a Wilson bound.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="robots">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">On real robots</div>
+      <h2>A two-arm YAM station as the test bed</h2>
+      <p class="prose">Our station: two YAM arms, a top camera and two wrist cameras, with a RoboSimStudio twin. These tasks run through VIPER's parts layout today on a branch (<code>feat/tubes</code>); the YAM embodiment is next on the roadmap for main.</p>
+    </div>
+    <div class="robots">
+      <article class="bot">
+        <div class="media"><video src="media/tubes_top.mp4" poster="media/tubes_sorting.jpg" muted loop playsinline preload="none" onmouseenter="this.play()" onmouseleave="this.pause()"></video></div>
+        <div class="txt">
+          <span class="pill real">Real robot</span>
+          <h3>Tubes by colour</h3>
+          <p>Pick small tubes off the bench and drop each into the bin of its colour. A referee checks where every tube ended up.</p>
+          <dl><dt>real run</dt><dd>8 of 16 tubes sorted</dd><dt>twin</dt><dd>graph G_v1 cleared 9 of 24 scenes</dd></dl>
+        </div>
+      </article>
+      <article class="bot">
+        <div class="media"><video src="media/pens.mp4" poster="media/pens_transfer.jpg" muted loop playsinline preload="none" onmouseenter="this.play()" onmouseleave="this.pause()"></video></div>
+        <div class="txt">
+          <span class="pill wip">Real robot · in progress</span>
+          <h3>Pens into a holder</h3>
+          <p>Pick a pen, hand it between arms, and insert it in a holder. Fine insertion on the real arm is the open problem.</p>
+          <dl><dt>twin</dt><dd>12/12, 12/12, 11/12</dd><dt>real</dt><dd>ends 1–2 mm from the hole</dd></dl>
+        </div>
+      </article>
+      <article class="bot">
+        <div class="media"><img src="media/hanoi_wrist_stack.jpg" alt="Wrist camera view of a YAM gripper over a coloured ring stack on a peg board" loading="lazy"></div>
+        <div class="txt">
+          <span class="pill real">Real robot</span>
+          <h3>Tower of Hanoi</h3>
+          <p>Move a tower of rings peg to peg, one at a time, never a larger ring on a smaller one. A staged goal judges each ring.</p>
+          <dl><dt>shown</dt><dd>on the live page, twin beside cameras</dd></dl>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="parts">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Parts</div>
+      <h2>A run is built from parts, and a brief names them</h2>
+      <p class="prose">Each part's spec says what a policy may call. A simulation runs in its own Python, locally or on GPU hosts over SSH, sharded over a pool of hosts and GPUs.</p>
+    </div>
+    <div class="parts">
+      <div class="part"><code>embodiments/</code><p>A real robot: arms, tools, cameras, model and driver.</p><ul><li>yam_dual (next)</li></ul></div>
+      <div class="part"><code>benchmarks/</code><p>A world standing in for the robot, with its own start states and judge.</p><ul><li>cube_suite</li><li>libero</li><li>toy</li></ul></div>
+      <div class="part"><code>simulation/</code><p>A physics backend twins are built and searched in.</p><ul><li>robosimstudio</li><li>pybullet</li><li>sapien</li><li>mujoco</li><li>isaac</li><li>fake</li></ul></div>
+      <div class="part"><code>tasks/</code><p>A task, and the authors that write its goal and graphs.</p><ul><li>pick_place: cube</li><li>libero</li><li>toy</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Status</div>
+      <h2>Seven milestones done</h2>
+    </div>
+    <div class="road">
+      <div class="ms"><b>M0</b>Kernel, search, gates, diagnosis, CLI</div>
+      <div class="ms"><b>M1</b>Three simulators, films, packages</div>
+      <div class="ms"><b>M2</b>Recovery subgraphs, blame from traces</div>
+      <div class="ms"><b>M3</b>Randomised twins, host and GPU pools</div>
+      <div class="ms"><b>M4</b>RoboSkillHub, checkpoint servers</div>
+      <div class="ms"><b>M5</b>Active perception: the survey</div>
+      <div class="ms"><b>M6</b>LIBERO-Object as the robot</div>
+      <div class="ms"><b>M7</b>Parts by role; cameras beside the twin</div>
+      <div class="ms next"><b>Next</b>YAM embodiment; twin from photos; π0.5 in sim</div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Get started</div>
+      <h2 style="margin-top:14px">Install, run the demo, look at the run</h2>
+      <p class="prose" style="margin-top:16px">Unit tests run offline on a CPU. The guide covers every command, every option of a brief, running on a GPU host, and borrowing a hub skill.</p>
+      <p class="prose" style="margin-top:14px">Python 3.11 · Apache License 2.0</p>
+    </div>
+    <div class="term"><pre><span class="c"># install</span>
+uv venv --python 3.11 &amp;&amp; source .venv/bin/activate
+uv pip install -e ".[test]"
+
+<span class="c"># the whole loop in about a second</span>
+viper demo --out runs/demo --watch
+
+<span class="c"># each target, its gate, its build</span>
+viper status runs/demo
+viper show runs/demo
+
+<span class="c"># save the policy, carry on from it</span>
+viper export runs/demo --to pkgs/demo
+viper import pkgs/demo --out runs/again
+viper resume runs/again</pre></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top"><i></i>VIPER</a>
+      <p>Built on <a href="https://github.com/KeplerC/graph-as-policy">Graph-as-Policy</a>, RoboSkillHub, RoboSimStudio and Newton, <a href="https://github.com/bulletphysics/bullet3">PyBullet</a> and <a href="https://github.com/haosulab/SAPIEN">SAPIEN</a>. Benchmarks use <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>.</p>
+    </div>
+    <div>
+      <p>Numbers on this page come from the VIPER README at commit <span class="mono">53cbff4</span> and from our YAM station runs.</p>
+      <p style="margin-top:8px">Apache License 2.0</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const T=[
+ {k:"survey",ag:"Agent A",what:"The robot measures its bench, closer where its readings disagree, and whatever the diagnosis asked for. Asked for the tool point, it sends its hand to three points and finds it in the depth image.",gate:"Everything asked for was measured."},
+ {k:"twin",ag:"Agent A",what:"Builds the twin, a family of randomised scenes, from the brief, the survey and every correction. The reconstruction gate renders it through every survey camera and compares masks, centres, sizes and depth.",gate:"The simulation's twin check, and the twin seen through the survey's cameras matches what they saw."},
+ {k:"task",ag:"Referee",what:"Writes the goal the referee evaluates, from the twin's facts. A goal may be staged: held(cube), then on(cube, pad).",gate:"The goal names only objects the twin has."},
+ {k:"release",ag:"Agent B",what:"Searches the twin for a Graph-as-Policy workflow: propose, check, rehearse, judge, gate. Edits are scoped to the subgraph the failures were blamed on.",gate:"Wilson 95% lower bound of success on held-out instances."},
+ {k:"recoveries",ag:"Agent B",what:"Splices recovery subgraphs onto the exits the release fails through, searched from states the policy got stuck in.",gate:"The whole graph passes the release gate and loses nothing the release passed."},
+ {k:"real",ag:"Agent C",what:"Runs the deployed graph on the robot, whole or a node at a time online, recovering or resuming from the state the robot is in. Every episode is filmed.",gate:"Real success rate. Below it, the diagnosis routes each failure."}
+];
+const rail=document.getElementById('rail'),det=document.getElementById('detail');
+function show(i){
+  [...rail.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+  const t=T[i];
+  det.innerHTML=`<div><div class="eyebrow">${String(i+1).padStart(2,'0')} · ${t.ag}</div><h3 style="margin-top:10px">${t.k}</h3><p>${t.what}</p></div><div class="gate"><div class="eyebrow">Gate</div><p>${t.gate}</p></div>`;
+}
+T.forEach((t,i)=>{const b=document.createElement('button');b.className='tgt';b.setAttribute('role','tab');b.id='tgt-'+t.k;
+ b.innerHTML=`<span class="n">${String(i+1).padStart(2,'0')}</span><span class="name">${t.k}</span><span class="ag">${t.ag}</span>`;
+ b.onclick=()=>show(i);rail.appendChild(b)});
+show(3);
+
+const C=[
+ ["size","the cube is 26 mm, not the brief's 50 mm",["20/20"],"none","2.0 min",1],
+ ["size_blind","as size, on a robot that does not survey",["0/20","20/20"],"twin_fixes 1","3.5 min",1],
+ ["noise","as size, and the depth camera has 3 mm of noise",["19/20"],"none","7.4 min",1],
+ ["noise_blind","as noise, on a robot that does not survey",["0/20","20/20"],"twin_fixes 1","8.8 min",1],
+ ["slip","as size, and the grasp slips in transport in 40% of episodes",["20/20"],"none","5.0 min",1],
+ ["slip_reactive","as slip, with a twin that disturbs nothing",["12/20","20/20"],"survey_requests 1, recovery_seeds 8","6.1 min",1],
+ ["bias","as size, and the tool point lands 35 mm off in y",["0/20","20/20"],"survey_requests 1, recovery_seeds 7","5.7 min",1],
+ ["bias_blind","as bias, on a robot that surveys only what its camera sees",["0/20","0/20","0/20"],"recovery_seeds 14","4.9 min",0]
+];
+document.getElementById('cube').innerHTML=C.map(c=>`<tr><td class="sc">${c[0]}</td><td class="what">${c[1]}</td><td><div class="rounds">${c[2].map(r=>{const[a,b]=r.split('/').map(Number);const cl=a===0?'fail':a/b>=.95?'pass':'part';return`<span class="r ${cl}">${r}</span>`}).join('')}</div></td><td class="what" style="min-width:150px">${c[3]}</td><td class="sc">${c[4]}</td><td class="${c[5]?'out-pass':'out-stop'}">${c[5]?'passed':'stopped: nothing new to route'}</td></tr>`).join('');
+
+const S=["RoboSimStudio","PyBullet","SAPIEN"],M={"RoboSimStudio":{"RoboSimStudio":10,"PyBullet":8,"SAPIEN":8.5},"PyBullet":{"RoboSimStudio":4,"PyBullet":2.5,"SAPIEN":2.5},"SAPIEN":{"RoboSimStudio":7,"PyBullet":5.5,"SAPIEN":3.5}};
+const mm={"RoboSimStudio":"26.5","PyBullet":"26.0","SAPIEN":"26.0"};
+let h='<div></div>'+S.map(s=>`<div class="hd">run on ${s}</div>`).join('');
+S.forEach(r=>{h+=`<div class="row">${r}</div>`+S.map(c=>`<div class="cell${r===c?' same':''}"><b>${M[r][c]} min</b><span>${mm[c]} mm · 20/20</span></div>`).join('')});
+document.getElementById('matrix').innerHTML=h;
+
+const L=["alphabet_soup","cream_cheese","salad_dressing","bbq_sauce","ketchup","tomato_sauce","butter","milk","chocolate_pudding","orange_juice"];
+document.getElementById('libero').innerHTML=L.map(l=>`<div><code>${l}</code><span>25/25 · 25/25</span></div>`).join('');
+</script>
+
+</body>
+</html>
